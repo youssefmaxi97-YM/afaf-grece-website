@@ -1,0 +1,43 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Backend (Django + Wagtail + Python)
+backend/venv/
+.venv/
+venv/
+backend/__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+backend/*.sqlite3
+*.sqlite3
+*.sql
+*.dump
+backend/media/
+backend/staticfiles/
+
+# Frontend (Astro + Node.js)
+frontend/node_modules/
+node_modules/
+frontend/dist/
+dist/
+frontend/.astro/
+.astro/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/*
+!.vscode/extensions.json
