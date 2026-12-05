@@ -1,0 +1,130 @@
+---
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import LightboxGallery from "../../../../components/islands/LightboxGallery";
+import QuoteTriggerButton from "../../../../components/islands/QuoteTriggerButton";
+import {
+  normalizeLocale,
+  SUPPORTED_LOCALES,
+  UI_COPY,
+} from "../../../../i18n/ui";
+import {
+  getPortfolioList,
+  getProjectBySlug,
+  type CommercialProjectDTO,
+} from "../../../../lib/api";
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of SUPPORTED_LOCALES) {
+    const { results } = await getPortfolioList(lang);
+    for (const item of results) {
+      if (item.project_kind === "commercial") {
+        paths.push({ params: { lang, slug: item.slug } });
+      }
+    }
+  }
+  return paths;
+}
+
+const lang = normalizeLocale(Astro.params.lang);
+const slug = Astro.params.slug || "candy-land-commercial-venue";
+const copy = UI_COPY[lang].portfolio;
+const project = await getProjectBySlug<CommercialProjectDTO>(slug, lang);
+const coverUrl = project.cover_image?.webp_url || project.cover_image?.url || "";
+---
+
+<BaseLayout lang={lang} title={project.title} description={project.scope_summary}>
+  <article class="mx-auto max-w-6xl px-4 py-14 sm:px-8 sm:py-20">
+    <div class="max-w-3xl text-start">
+      <span class="inline-block rounded-full bg-surface px-3.5 py-1 text-xs font-medium text-accent">
+        {project.venue_category}
+      </span>
+      <h1 class="mt-4 font-serif text-4xl font-medium text-ink sm:text-6xl">
+        {project.title}
+      </h1>
+      <p class="mt-4 text-base leading-relaxed text-muted sm:text-lg">
+        {project.scope_summary}
+      </p>
+
+      <dl class="mt-8 grid grid-cols-2 gap-4 rounded-3xl border border-rose/35 bg-surface/65 p-6 sm:grid-cols-4">
+        <div>
+          <dt class="text-[11px] uppercase tracking-wider text-muted">{copy.clientLabel}</dt>
+          <dd class="mt-1 text-sm font-semibold text-ink">{project.client_name}</dd>
+        </div>
+        <div>
+          <dt class="text-[11px] uppercase tracking-wider text-muted">{copy.locationLabel}</dt>
+          <dd class="mt-1 text-sm font-semibold text-ink">{project.location}</dd>
+        </div>
+        {project.area_sqm && (
+          <div>
+            <dt class="text-[11px] uppercase tracking-wider text-muted">{copy.areaLabel}</dt>
+            <dd class="mt-1 text-sm font-semibold text-ink">{project.area_sqm} m²</dd>
+          </div>
+        )}
+        <div>
+          <dt class="text-[11px] uppercase tracking-wider text-muted">{copy.yearLabel}</dt>
+          <dd class="mt-1 text-sm font-semibold text-ink">{project.completion_year}</dd>
+        </div>
+      </dl>
+
+      <div class="mt-8">
+        <QuoteTriggerButton
+          client:load
+          id="commercial-quote-cta"
+          label={copy.requestSimilar}
+          projectType="COMMERCIAL_SPACE"
+          preferredTheme={project.title}
+        />
+      </div>
+    </div>
+
+    {coverUrl && (
+      <div class="mt-12 overflow-hidden rounded-3xl border border-rose/35 bg-surface">
+        <img
+          src={coverUrl}
+          alt={project.title}
+          class="aspect-[16/9] w-full object-cover"
+        />
+      </div>
+    )}
+
+    {project.body && project.body.length > 0 && (
+      <div class="mx-auto mt-14 max-w-3xl space-y-8 text-start">
+        {project.body.map((blk) => {
+          if (blk.type === "rich_paragraph" && blk.html) {
+            return (
+              <div
+                class="space-y-4 text-base leading-relaxed text-ink/90"
+                set:html={blk.html}
+              />
+            );
+          }
+          if (blk.type === "pull_quote") {
+            return (
+              <blockquote class="rounded-3xl border-s-4 border-accent bg-surface p-6 sm:p-8">
+                <p class="font-serif text-2xl italic leading-snug text-ink">
+                  “{blk.quote}”
+                </p>
+                {blk.attribution && (
+                  <footer class="mt-3 text-xs uppercase tracking-widest text-muted">
+                    — {blk.attribution}
+                  </footer>
+                )}
+              </blockquote>
+            );
+          }
+          return null;
+        })}
+      </div>
+    )}
+
+    {project.gallery_images && project.gallery_images.length > 0 && (
+      <section class="mt-20">
+        <h2 class="mb-8 text-start font-serif text-3xl font-medium text-ink">
+          {copy.galleryTitle}
+        </h2>
+        <LightboxGallery client:visible photos={project.gallery_images} />
+      </section>
+    )}
+  </article>
+</BaseLayout>

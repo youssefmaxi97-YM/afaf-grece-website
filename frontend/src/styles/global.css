@@ -1,0 +1,154 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #FCF8F7;
+  --bg-surface: #F3EAE4;
+  --brand-blush: #E8C5C5;
+  --brand-rose: #D8A7A7;
+  --brand-accent: #9E6B6B;
+  --brand-accent-hover: #7A5357;
+  --text-primary: #2E292A;
+  --text-muted: #6E6365;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html[dir="ltr"] {
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  }
+
+  html[dir="rtl"] {
+    font-family: "Cairo", system-ui, sans-serif;
+  }
+
+  h1, h2, h3, h4, .font-editorial {
+    font-family: "Cormorant Garamond", "Cairo", Georgia, serif;
+  }
+
+  html[dir="rtl"] h1:not(.brand-wordmark-latin),
+  html[dir="rtl"] h2,
+  html[dir="rtl"] h3,
+  html[dir="rtl"] h4,
+  html[dir="rtl"] .font-editorial {
+    font-family: "Cairo", system-ui, sans-serif;
+  }
+}
+
+/* ==========================================================================
+   Signature Hero Override (#0B0B0D Couture Polka-Dot + Pink Glitter & Strass)
+   ========================================================================== */
+
+.afaf-polka-hero {
+  background-color: #0B0B0D;
+  background-image:
+    radial-gradient(
+      ellipse 68% 54% at 50% 48%,
+      rgba(11, 11, 13, 0.90) 0%,
+      rgba(11, 11, 13, 0.68) 52%,
+      rgba(11, 11, 13, 0.20) 100%
+    ),
+    radial-gradient(circle 19px at center, #FFFFFF 94%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(circle 19px at center, #FFFFFF 94%, rgba(255, 255, 255, 0) 100%);
+  background-size: 100% 100%, 152px 152px, 152px 152px;
+  background-position: 0 0, 0 0, 76px 76px;
+}
+
+@media (max-width: 640px) {
+  .afaf-polka-hero {
+    background-image:
+      radial-gradient(
+        ellipse 84% 56% at 50% 47%,
+        rgba(11, 11, 13, 0.92) 0%,
+        rgba(11, 11, 13, 0.72) 56%,
+        rgba(11, 11, 13, 0.24) 100%
+      ),
+      radial-gradient(circle 13px at center, #FFFFFF 94%, rgba(255, 255, 255, 0) 100%),
+      radial-gradient(circle 13px at center, #FFFFFF 94%, rgba(255, 255, 255, 0) 100%);
+    background-size: 100% 100%, 108px 108px, 108px 108px;
+    background-position: 0 0, 0 0, 54px 54px;
+  }
+}
+
+.strass-twinkle {
+  transform-origin: center;
+  transform-box: fill-box;
+  will-change: transform, opacity;
+}
+
+.glitter-sheen-bar {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes strassTwinkle {
+    0%, 100% {
+      opacity: 0.42;
+      transform: scale(0.78) rotate(0deg);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.18) rotate(18deg);
+    }
+  }
+
+  @keyframes coutureSheen {
+    0% {
+      transform: translateX(-125%) skewX(-20deg);
+    }
+    45%, 100% {
+      transform: translateX(225%) skewX(-20deg);
+    }
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% {
+      transform: translateY(0);
+      opacity: 0.7;
+    }
+    50% {
+      transform: translateY(6px);
+      opacity: 1;
+    }
+  }
+
+  .strass-twinkle-1 {
+    animation: strassTwinkle 3.1s ease-in-out infinite;
+  }
+  .strass-twinkle-2 {
+    animation: strassTwinkle 3.8s ease-in-out 0.7s infinite;
+  }
+  .strass-twinkle-3 {
+    animation: strassTwinkle 4.3s ease-in-out 1.4s infinite;
+  }
+  .strass-twinkle-4 {
+    animation: strassTwinkle 2.9s ease-in-out 2.1s infinite;
+  }
+  .glitter-sheen-bar {
+    animation: coutureSheen 7.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  .hero-scroll-cue {
+    animation: scrollPulse 2.6s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .strass-twinkle {
+    opacity: 0.92;
+    transform: none;
+  }
+  .glitter-sheen-bar {
+    display: none;
+  }
+}

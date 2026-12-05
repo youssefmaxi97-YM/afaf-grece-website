@@ -1,0 +1,77 @@
+---
+import { UI_COPY, type Locale } from "../../i18n/ui";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const copy = UI_COPY[lang];
+---
+
+<footer class="border-t border-rose/40 bg-surface text-ink">
+  <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-8 md:grid-cols-3">
+    <div class="text-start">
+      <p class="brand-wordmark-latin font-serif text-2xl font-semibold tracking-[0.2em] text-ink">
+        AFAF GRECE
+      </p>
+      <p class="mt-3 max-w-sm text-sm leading-relaxed text-muted">
+        {copy.siteDescription}
+      </p>
+      <div class="mt-5 flex flex-wrap items-center gap-2 text-xs text-muted">
+        <span class="rounded-full bg-canvas px-3 py-1 font-medium text-ink">242K+ Community</span>
+        <span class="rounded-full bg-canvas px-3 py-1 font-medium text-ink">90% Recommended · 355+ Reviews</span>
+      </div>
+    </div>
+
+    <div class="text-start">
+      <h2 class="text-sm font-semibold uppercase tracking-[0.16em] text-accent">
+        {copy.footer.studioTitle}
+      </h2>
+      <p class="mt-3 text-sm leading-relaxed text-muted">
+        {copy.footer.studioAddress}
+      </p>
+      <div class="mt-4 flex flex-wrap gap-4 text-sm font-medium">
+        <a href={`/${lang}/projects/`} class="text-ink underline-offset-4 hover:text-accent hover:underline">
+          {copy.nav.projects}
+        </a>
+        <a href={`/${lang}/shop/`} class="text-ink underline-offset-4 hover:text-accent hover:underline">
+          {copy.nav.shop}
+        </a>
+      </div>
+    </div>
+
+    <div class="text-start">
+      <h2 class="text-sm font-semibold uppercase tracking-[0.16em] text-accent">
+        {copy.footer.contactTitle}
+      </h2>
+      <ul class="mt-3 space-y-2 text-sm text-muted">
+        <li>
+          <a href="tel:+201003415551" class="transition hover:text-accent" dir="ltr">
+            +20 100 341 5551
+          </a>
+        </li>
+        <li>
+          <a href="mailto:afaf.grece@gmail.com" class="transition hover:text-accent">
+            afaf.grece@gmail.com
+          </a>
+        </li>
+        <li>
+          <a
+            href="https://wa.me/201003415551"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 font-medium text-accent transition hover:text-accent-hover"
+          >
+            <span>WhatsApp Concierge</span>
+            <span class="rtl:rotate-180" aria-hidden="true">→</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-rose/30 px-4 py-5 text-center text-xs text-muted sm:px-8">
+    © {new Date().getFullYear()} {copy.footer.rights}
+  </div>
+</footer>

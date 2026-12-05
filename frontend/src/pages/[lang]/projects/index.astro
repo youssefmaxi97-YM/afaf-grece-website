@@ -1,0 +1,96 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import QuoteTriggerButton from "../../../components/islands/QuoteTriggerButton";
+import {
+  normalizeLocale,
+  SUPPORTED_LOCALES,
+  UI_COPY,
+} from "../../../i18n/ui";
+import { getPortfolioList } from "../../../lib/api";
+
+export function getStaticPaths() {
+  return SUPPORTED_LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = normalizeLocale(Astro.params.lang);
+const copy = UI_COPY[lang].portfolio;
+const { results } = await getPortfolioList(lang);
+
+function getDetailHref(kind: string, slug: string): string {
+  if (kind === "room") return `/${lang}/projects/rooms/${slug}`;
+  if (kind === "playhouse") return `/${lang}/projects/playhouses/${slug}`;
+  return `/${lang}/projects/commercial/${slug}`;
+}
+---
+
+<BaseLayout lang={lang} title={copy.title} description={copy.subtitle}>
+  <section class="mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-20">
+    <div class="max-w-2xl text-start">
+      <p class="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
+        {copy.eyebrow}
+      </p>
+      <h1 class="mt-3 font-serif text-4xl font-medium text-ink sm:text-5xl">
+        {copy.title}
+      </h1>
+      <p class="mt-4 text-sm leading-relaxed text-muted sm:text-base">
+        {copy.subtitle}
+      </p>
+    </div>
+
+    <div class="mt-14 grid gap-10 lg:grid-cols-3">
+      {results.map((project) => {
+        const href = getDetailHref(project.project_kind, project.slug);
+        const thumb =
+          project.cover_image?.thumb_webp_url ||
+          project.cover_image?.webp_url ||
+          "";
+        const summary =
+          project.project_kind === "commercial"
+            ? project.scope_summary
+            : project.subtitle;
+        return (
+          <article class="group flex flex-col overflow-hidden rounded-3xl border border-rose/35 bg-surface/60 transition hover:shadow-soft">
+            <a href={href} class="aspect-[4/3] overflow-hidden bg-surface">
+              {thumb && (
+                <img
+                  src={thumb}
+                  alt={project.title}
+                  loading="lazy"
+                  class="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                />
+              )}
+            </a>
+            <div class="flex flex-1 flex-col justify-between p-6 text-start">
+              <div>
+                <span class="inline-block rounded-full bg-canvas px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-accent">
+                  {project.project_kind}
+                </span>
+                <h2 class="mt-3 font-serif text-2xl font-medium text-ink">
+                  <a href={href} class="hover:text-accent">{project.title}</a>
+                </h2>
+                <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">
+                  {summary}
+                </p>
+              </div>
+              <a
+                href={href}
+                class="mt-6 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-accent hover:text-accent-hover"
+              >
+                <span>{copy.viewCaseStudy}</span>
+                <span class="rtl:rotate-180" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <div class="mt-16 flex justify-center">
+      <QuoteTriggerButton
+        client:visible
+        label={copy.requestSimilar}
+        projectType="DREAM_BEDROOM"
+      />
+    </div>
+  </section>
+</BaseLayout>

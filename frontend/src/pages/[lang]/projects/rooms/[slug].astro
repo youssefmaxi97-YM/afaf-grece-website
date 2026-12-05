@@ -1,0 +1,193 @@
+---
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import LightboxGallery from "../../../../components/islands/LightboxGallery";
+import QuoteTriggerButton from "../../../../components/islands/QuoteTriggerButton";
+import {
+  formatEGP,
+  normalizeLocale,
+  SUPPORTED_LOCALES,
+  UI_COPY,
+} from "../../../../i18n/ui";
+import {
+  getPortfolioList,
+  getProjectBySlug,
+  type RoomProjectDTO,
+} from "../../../../lib/api";
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of SUPPORTED_LOCALES) {
+    const { results } = await getPortfolioList(lang);
+    for (const item of results) {
+      if (item.project_kind === "room") {
+        paths.push({ params: { lang, slug: item.slug } });
+      }
+    }
+  }
+  return paths;
+}
+
+const lang = normalizeLocale(Astro.params.lang);
+const slug = Astro.params.slug || "barbie-dream-bedroom";
+const copy = UI_COPY[lang].portfolio;
+const project = await getProjectBySlug<RoomProjectDTO>(slug, lang);
+const coverUrl = project.cover_image?.webp_url || project.cover_image?.url || "";
+---
+
+<BaseLayout lang={lang} title={project.title} description={project.subtitle}>
+  <article class="mx-auto max-w-6xl px-4 py-14 sm:px-8 sm:py-20">
+    <!-- Editorial Header -->
+    <div class="max-w-3xl text-start">
+      <div class="flex flex-wrap gap-2">
+        {project.theme_tags.map((tag) => (
+          <span class="rounded-full bg-surface px-3.5 py-1 text-xs font-medium text-accent">
+            {tag}
+          </span>
+        ))}
+      </div>
+      <h1 class="mt-4 font-serif text-4xl font-medium text-ink sm:text-6xl">
+        {project.title}
+      </h1>
+      <p class="mt-4 text-base leading-relaxed text-muted sm:text-lg">
+        {project.subtitle}
+      </p>
+
+      <div class="mt-6 flex flex-wrap items-center gap-6 text-xs text-muted sm:text-sm">
+        <span>
+          <strong class="text-ink">{copy.locationLabel}:</strong> {project.location}
+        </span>
+        {project.dimensions_sqm && (
+          <span>
+            <strong class="text-ink">{copy.areaLabel}:</strong> {project.dimensions_sqm} m²
+          </span>
+        )}
+      </div>
+
+      <div class="mt-7">
+        <QuoteTriggerButton
+          client:load
+          id="room-quote-cta"
+          label={copy.requestSimilar}
+          projectType="DREAM_BEDROOM"
+          preferredTheme={project.title}
+        />
+      </div>
+    </div>
+
+    <!-- Full-bleed Hero Image -->
+    {coverUrl && (
+      <div class="mt-12 overflow-hidden rounded-3xl border border-rose/35 bg-surface">
+        <img
+          src={coverUrl}
+          alt={project.title}
+          class="aspect-[16/9] w-full object-cover"
+        />
+      </div>
+    )}
+
+    <!-- Editorial Story Blocks -->
+    {project.body && project.body.length > 0 && (
+      <div class="mx-auto mt-14 max-w-3xl space-y-8 text-start">
+        {project.body.map((blk) => {
+          if (blk.type === "rich_paragraph" && blk.html) {
+            return (
+              <div
+                class="space-y-4 text-base leading-relaxed text-ink/90"
+                set:html={blk.html}
+              />
+            );
+          }
+          if (blk.type === "pull_quote") {
+            return (
+              <blockquote class="rounded-3xl border-s-4 border-accent bg-surface p-6 sm:p-8">
+                <p class="font-serif text-2xl italic leading-snug text-ink">
+                  “{blk.quote}”
+                </p>
+                {blk.attribution && (
+                  <footer class="mt-3 text-xs uppercase tracking-widest text-muted">
+                    — {blk.attribution}
+                  </footer>
+                )}
+              </blockquote>
+            );
+          }
+          if (blk.type === "full_bleed_image" && blk.image) {
+            return (
+              <figure class="overflow-hidden rounded-3xl border border-rose/30 bg-surface">
+                <img
+                  src={blk.image.webp_url || blk.image.url}
+                  alt={blk.caption || project.title}
+                  loading="lazy"
+                  class="w-full object-cover"
+                />
+                {blk.caption && (
+                  <figcaption class="p-4 text-xs text-muted">{blk.caption}</figcaption>
+                )}
+              </figure>
+            );
+          }
+          return null;
+        })}
+      </div>
+    )}
+
+    <!-- Shop This Room Section -->
+    {project.shoppable_products && project.shoppable_products.length > 0 && (
+      <section class="mt-20 rounded-[2rem] border border-rose/35 bg-surface/65 p-6 sm:p-10">
+        <h2 class="text-start font-serif text-3xl font-medium text-ink">
+          {copy.shopThisRoom}
+        </h2>
+        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {project.shoppable_products.map(({ placement_note, product }) => {
+            const thumb =
+              product.featured_image?.thumb_webp_url ||
+              product.featured_image?.webp_url ||
+              "";
+            return (
+              <a
+                href={`/${lang}/shop/${product.slug}`}
+                class="group flex flex-col overflow-hidden rounded-2xl border border-rose/30 bg-canvas transition hover:shadow-soft"
+              >
+                <div class="aspect-[4/3] overflow-hidden bg-surface">
+                  {thumb && (
+                    <img
+                      src={thumb}
+                      alt={product.name}
+                      loading="lazy"
+                      class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  )}
+                </div>
+                <div class="flex flex-1 flex-col justify-between p-5 text-start">
+                  <div>
+                    <h3 class="font-serif text-xl font-medium text-ink group-hover:text-accent">
+                      {product.name}
+                    </h3>
+                    {placement_note && (
+                      <p class="mt-1 text-xs leading-relaxed text-muted">
+                        {placement_note}
+                      </p>
+                    )}
+                  </div>
+                  <p class="mt-4 text-sm font-semibold text-ink">
+                    {formatEGP(product.starting_price_egp, lang)}
+                  </p>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    )}
+
+    <!-- Lazy WebP Lightbox Gallery -->
+    {project.gallery_images && project.gallery_images.length > 0 && (
+      <section class="mt-20">
+        <h2 class="mb-8 text-start font-serif text-3xl font-medium text-ink">
+          {copy.galleryTitle}
+        </h2>
+        <LightboxGallery client:visible photos={project.gallery_images} />
+      </section>
+    )}
+  </article>
+</BaseLayout>

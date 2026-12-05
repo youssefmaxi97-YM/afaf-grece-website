@@ -1,0 +1,47 @@
+---
+import "../styles/global.css";
+import { UI_COPY, type Locale } from "../i18n/ui";
+import Header from "../components/layout/Header.astro";
+import Footer from "../components/layout/Footer.astro";
+import CartDrawer from "../components/islands/CartDrawer";
+import QuoteRequestModal from "../components/islands/QuoteRequestModal";
+
+interface Props {
+  lang: Locale;
+  title?: string;
+  description?: string;
+}
+
+const { lang, title, description } = Astro.props;
+const copy = UI_COPY[lang];
+const resolvedTitle = title ? `${title} | Afaf Grece` : copy.siteTitle;
+const resolvedDescription = description || copy.siteDescription;
+const dir = lang === "ar" ? "rtl" : "ltr";
+---
+
+<!doctype html>
+<html lang={lang} dir={dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{resolvedTitle}</title>
+    <meta name="description" content={resolvedDescription} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="min-h-screen bg-canvas text-ink selection:bg-blush selection:text-ink">
+    <Header lang={lang} currentPath={Astro.url.pathname} />
+    <main>
+      <slot />
+    </main>
+    <Footer lang={lang} />
+
+    <!-- Global Interactive Islands -->
+    <CartDrawer client:load lang={lang} />
+    <QuoteRequestModal client:load lang={lang} />
+  </body>
+</html>

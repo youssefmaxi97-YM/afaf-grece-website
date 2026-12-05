@@ -1,0 +1,109 @@
+---
+import { UI_COPY, type Locale } from "../../i18n/ui";
+import CartTriggerButton from "../islands/CartTriggerButton";
+import QuoteTriggerButton from "../islands/QuoteTriggerButton";
+
+interface Props {
+  lang: Locale;
+  currentPath: string;
+}
+
+const { lang, currentPath } = Astro.props;
+const nav = UI_COPY[lang].nav;
+const targetLang: Locale = lang === "en" ? "ar" : "en";
+
+const switchedPath = currentPath.startsWith(`/${lang}`)
+  ? currentPath.replace(new RegExp(`^/${lang}`), `/${targetLang}`)
+  : `/${targetLang}/`;
+---
+
+<header
+  class="sticky top-0 z-40 border-b border-[#D8A7A7]/40 bg-[#FCF8F7]/95 backdrop-blur-md"
+>
+  <div class="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
+    <!-- Brand Wordmark -->
+    <a
+      id="header-brand-link"
+      href={`/${lang}/`}
+      class="brand-wordmark-latin whitespace-nowrap font-serif text-lg font-semibold tracking-[0.18em] text-ink transition hover:text-accent sm:text-2xl sm:tracking-[0.22em]"
+    >
+      AFAF GRECE
+    </a>
+
+    <!-- Primary Editorial Navigation -->
+    <nav
+      aria-label="Main navigation"
+      class="hidden items-center gap-7 text-sm font-medium text-ink/85 lg:flex"
+    >
+      <a href={`/${lang}/projects/`} class="transition hover:text-accent">
+        {nav.projects}
+      </a>
+      <a
+        href={`/${lang}/projects/rooms/barbie-dream-bedroom`}
+        class="transition hover:text-accent"
+      >
+        {nav.bedrooms}
+      </a>
+      <a
+        href={`/${lang}/projects/playhouses/lailas-garden-playhouse`}
+        class="transition hover:text-accent"
+      >
+        {nav.playhouses}
+      </a>
+      <a
+        href={`/${lang}/projects/commercial/candy-land-commercial-venue`}
+        class="transition hover:text-accent"
+      >
+        {nav.commercial}
+      </a>
+      <a href={`/${lang}/shop/`} class="transition hover:text-accent">
+        {nav.shop}
+      </a>
+    </nav>
+
+    <!-- Actions: Language Switcher, Consultation Trigger, Cart Bag -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <a
+        id="lang-switcher-link"
+        href={switchedPath}
+        class="rounded-full border border-rose/60 px-3 py-1.5 text-xs font-medium text-ink transition hover:border-accent hover:bg-surface sm:px-3.5"
+      >
+        {nav.switchLang}
+      </a>
+
+      <div class="hidden sm:block">
+        <QuoteTriggerButton
+          client:load
+          label={nav.inquire}
+          projectType="DREAM_BEDROOM"
+          variant="outline"
+          id="header-quote-trigger"
+        />
+      </div>
+
+      <CartTriggerButton client:load label={nav.cart} />
+    </div>
+  </div>
+
+  <!-- Compact Mobile Sub-nav -->
+  <nav
+    aria-label="Mobile navigation"
+    class="flex items-center justify-between gap-4 overflow-x-auto border-t border-rose/25 bg-surface/55 px-4 py-2 text-xs font-medium text-ink/85 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:hidden"
+  >
+    <a href={`/${lang}/projects/`} class=" shrink-0 transition hover:text-accent">
+      {nav.projects}
+    </a>
+    <a href={`/${lang}/projects/rooms/barbie-dream-bedroom`} class="shrink-0 transition hover:text-accent">
+      {nav.bedrooms}
+    </a>
+    <a href={`/${lang}/projects/playhouses/lailas-garden-playhouse`} class="shrink-0 transition hover:text-accent">
+      {nav.playhouses}
+    </a>
+    <a href={`/${lang}/projects/commercial/candy-land-commercial-venue`} class="shrink-0 transition hover:text-accent">
+      {nav.commercial}
+    </a>
+    <a href={`/${lang}/shop/`} class="shrink-0 font-semibold text-accent">
+      {nav.shop}
+    </a>
+  </nav>
+</header>

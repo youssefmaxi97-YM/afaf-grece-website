@@ -1,0 +1,270 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SignatureHero from "../../components/hero/SignatureHero.astro";
+import QuoteTriggerButton from "../../components/islands/QuoteTriggerButton";
+import {
+  formatEGP,
+  normalizeLocale,
+  SUPPORTED_LOCALES,
+  UI_COPY,
+} from "../../i18n/ui";
+import { getHomeFeed } from "../../lib/api";
+
+export function getStaticPaths() {
+  return SUPPORTED_LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = normalizeLocale(Astro.params.lang);
+const copy = UI_COPY[lang].home;
+const shopCopy = UI_COPY[lang].shop;
+const feed = await getHomeFeed(lang);
+const lookbook = feed.shoppable_lookbooks[0];
+---
+
+<BaseLayout lang={lang}>
+  <!-- 1. Full-Viewport Signature Couture Hero (#0B0B0D Polka Dot + Pink Glitter & Strass) -->
+  <SignatureHero
+    lang={lang}
+    tagline={feed.hero.tagline}
+    primaryCtaLabel={feed.hero.primary_cta_label}
+    secondaryCtaLabel={feed.hero.secondary_cta_label}
+    studioBadge={feed.hero.studio_location_badge}
+  />
+
+  <!-- 2. Brand Trust Strip (Soft Editorial #F3EAE4 Surface) -->
+  <section
+    id="editorial-showcase"
+    class="border-b border-rose/30 bg-surface px-4 py-10 sm:px-8"
+  >
+    <div class="mx-auto grid max-w-7xl grid-cols-2 gap-6 lg:grid-cols-4">
+      {feed.trust_strip.map((metric) => (
+        <div class="border-s border-rose/50 ps-4 text-start">
+          <p class="font-serif text-2xl font-semibold text-ink sm:text-3xl">
+            {metric.value}
+          </p>
+          <p class="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
+            {metric.label}
+          </p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 3. Curated Architectural Worlds (#FCF8F7 Ferm Living Canvas) -->
+  <section class="mx-auto max-w-7xl px-4 py-20 sm:px-8">
+    <div class="max-w-2xl text-start">
+      <p class="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
+        {copy.worldsEyebrow}
+      </p>
+      <h2 class="mt-3 font-serif text-3xl font-medium text-ink sm:text-5xl">
+        {copy.worldsTitle}
+      </h2>
+      <p class="mt-4 text-sm leading-relaxed text-muted sm:text-base">
+        {copy.worldsSubtitle}
+      </p>
+    </div>
+
+    <div class="mt-12 grid gap-8 lg:grid-cols-3">
+      {feed.featured_collections.map((col) => {
+        const imgUrl =
+          col.image?.thumb_webp_url || col.image?.webp_url || col.image?.url || "";
+        return (
+          <a
+            href={col.link_url}
+            class="group flex flex-col overflow-hidden rounded-3xl border border-rose/30 bg-surface/55 transition duration-300 hover:shadow-soft"
+          >
+            <div class="aspect-[4/3] overflow-hidden bg-surface">
+              {imgUrl && (
+                <img
+                  src={imgUrl}
+                  alt={col.title}
+                  loading="lazy"
+                  class="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                />
+              )}
+            </div>
+            <div class="flex flex-1 flex-col justify-between p-6 text-start">
+              <div>
+                <h3 class="font-serif text-2xl font-medium text-ink group-hover:text-accent">
+                  {col.title}
+                </h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted">
+                  {col.subtitle}
+                </p>
+              </div>
+              <span class="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-accent">
+                <span>{UI_COPY[lang].portfolio.viewCaseStudy}</span>
+                <span class="rtl:rotate-180" aria-hidden="true">→</span>
+              </span>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- 4. Shoppable Room Lookbook -->
+  {lookbook && (
+    <section class="bg-surface/65 px-4 py-20 sm:px-8">
+      <div class="mx-auto max-w-7xl">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div class="max-w-xl text-start">
+            <p class="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
+              {copy.lookbookEyebrow}
+            </p>
+            <h2 class="mt-2 font-serif text-3xl font-medium text-ink sm:text-4xl">
+              {lookbook.room_title}
+            </h2>
+            <p class="mt-3 text-sm leading-relaxed text-muted">
+              {lookbook.caption}
+            </p>
+          </div>
+          {lookbook.project_url && (
+            <a
+              href={lookbook.project_url}
+              class="inline-flex items-center gap-2 self-start text-xs font-semibold uppercase tracking-wider text-accent hover:text-accent-hover"
+            >
+              <span>{UI_COPY[lang].portfolio.viewCaseStudy}</span>
+              <span class="rtl:rotate-180" aria-hidden="true">→</span>
+            </a>
+          )}
+        </div>
+
+        <div class="mt-10 grid gap-8 lg:grid-cols-12 lg:items-center">
+          <div class="relative overflow-hidden rounded-3xl border border-rose/35 bg-canvas lg:col-span-8">
+            <img
+              src={lookbook.room_image?.webp_url || lookbook.room_image?.url || ""}
+              alt={lookbook.room_title}
+              loading="lazy"
+              class="aspect-[16/10] w-full object-cover"
+            />
+            {lookbook.hotspots.map((spot, idx) => (
+              <a
+                href={`/${lang}/shop/${spot.product_slug}`}
+                style={`inset-inline-start: ${spot.x_percent}%; top: ${spot.y_percent}%;`}
+                class="group absolute -translate-x-1/2 -translate-y-1/2"
+                title={`${spot.label} — ${formatEGP(spot.price_egp, lang)}`}
+              >
+                <span class="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-accent text-xs font-semibold text-white shadow-md transition group-hover:scale-110">
+                  {idx + 1}
+                </span>
+              </a>
+            ))}
+          </div>
+
+          <div class="space-y-4 lg:col-span-4">
+            {lookbook.hotspots.map((spot, idx) => (
+              <a
+                href={`/${lang}/shop/${spot.product_slug}`}
+                class="flex items-center justify-between gap-4 rounded-2xl border border-rose/35 bg-canvas p-5 text-start transition hover:border-accent hover:shadow-soft"
+              >
+                <div class="flex items-center gap-3.5">
+                  <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface text-xs font-semibold text-accent">
+                    {idx + 1}
+                  </span>
+                  <div>
+                    <p class="font-serif text-xl font-medium text-ink">
+                      {spot.label}
+                    </p>
+                    <p class="text-xs font-medium text-muted">
+                      {formatEGP(spot.price_egp, lang)}
+                    </p>
+                  </div>
+                </div>
+                <span class="text-accent rtl:rotate-180" aria-hidden="true">→</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- 5. Featured Heirloom Furniture Grid -->
+  <section class="mx-auto max-w-7xl px-4 py-20 sm:px-8">
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div class="text-start">
+        <p class="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
+          {copy.shopEyebrow}
+        </p>
+        <h2 class="mt-2 font-serif text-3xl font-medium text-ink sm:text-4xl">
+          {copy.shopTitle}
+        </h2>
+      </div>
+      <a
+        href={`/${lang}/shop/`}
+        class="inline-flex items-center gap-2 self-start rounded-full border border-rose px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-ink transition hover:border-accent hover:bg-surface"
+      >
+        <span>{copy.viewAllShop}</span>
+        <span class="rtl:rotate-180" aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <div class="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
+      {feed.featured_products.map((product) => {
+        const thumb =
+          product.featured_image?.thumb_webp_url ||
+          product.featured_image?.webp_url ||
+          "";
+        return (
+          <a
+            href={`/${lang}/shop/${product.slug}`}
+            class="group flex flex-col overflow-hidden rounded-3xl border border-rose/30 bg-surface/50 transition hover:shadow-soft"
+          >
+            <div class="relative aspect-[4/3] overflow-hidden bg-surface">
+              {thumb && (
+                <img
+                  src={thumb}
+                  alt={product.name}
+                  loading="lazy"
+                  class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+              )}
+              {product.has_custom_name_option && (
+                <span class="absolute start-3 top-3 rounded-full bg-blush/95 px-2.5 py-0.5 text-[10px] font-semibold text-ink">
+                  {shopCopy.personalizable}
+                </span>
+              )}
+            </div>
+            <div class="flex flex-1 flex-col justify-between p-5 text-start">
+              <div>
+                <p class="text-[11px] uppercase tracking-wider text-muted">
+                  {product.category.name}
+                </p>
+                <h3 class="mt-1 font-serif text-xl font-medium text-ink group-hover:text-accent">
+                  {product.name}
+                </h3>
+              </div>
+              <p class="mt-4 text-sm font-semibold text-ink">
+                {formatEGP(product.starting_price_egp, lang)}
+              </p>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- 6. Private Architectural Consultation Banner -->
+  <section class="px-4 pb-24 sm:px-8">
+    <div class="mx-auto max-w-5xl rounded-[2.25rem] border border-rose/40 bg-surface p-8 text-center sm:p-14">
+      <p class="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
+        {copy.consultEyebrow}
+      </p>
+      <h2 class="mx-auto mt-3 max-w-2xl font-serif text-3xl font-medium text-ink sm:text-4xl">
+        {copy.consultTitle}
+      </h2>
+      <p class="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
+        {copy.consultBody}
+      </p>
+      <div class="mt-8 flex justify-center">
+        <QuoteTriggerButton
+          client:visible
+          id="home-consult-cta"
+          label={copy.consultCta}
+          projectType="DREAM_BEDROOM"
+        />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
