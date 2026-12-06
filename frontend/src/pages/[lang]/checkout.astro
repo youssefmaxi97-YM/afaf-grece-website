@@ -1,9 +1,11 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import CheckoutForm from "../../components/islands/CheckoutForm";
-import { normalizeLocale, UI_COPY } from "../../i18n/ui";
+import { normalizeLocale, SUPPORTED_LOCALES, UI_COPY } from "../../i18n/ui";
 
-export const prerender = false;
+export function getStaticPaths() {
+  return SUPPORTED_LOCALES.map((lang) => ({ params: { lang } }));
+}
 
 const lang = normalizeLocale(Astro.params.lang);
 const copy = UI_COPY[lang].checkout;

@@ -4,12 +4,20 @@ import preact from "@astrojs/preact";
 import tailwind from "@astrojs/tailwind";
 
 const BACKEND_ORIGIN = process.env.BACKEND_ORIGIN || "http://127.0.0.1:8000";
+const IS_GITHUB_PAGES = process.env.GITHUB_PAGES === "true";
 
 export default defineConfig({
   output: "static",
-  adapter: node({
-    mode: "standalone",
-  }),
+  ...(IS_GITHUB_PAGES
+    ? {
+        site: "https://youssefmaxi97-ym.github.io",
+        base: "/afaf-grece-website",
+      }
+    : {
+        adapter: node({
+          mode: "standalone",
+        }),
+      }),
   integrations: [
     preact({ compat: true }),
     tailwind({ applyBaseStyles: false }),
